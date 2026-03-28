@@ -25,6 +25,7 @@ from .common_gui import (
     validate_toml_file,
     validate_args_setting,
     setup_environment,
+    sd_scripts_dir,
 )
 from .class_accelerate_launch import AccelerateLaunch
 from .class_configuration_file import ConfigurationFile
@@ -1260,13 +1261,16 @@ def train_model(
     )
 
     if sdxl:
-        run_cmd.append(rf"{scriptdir}/sd-scripts/sdxl_train_network.py")
+        if os.environ.get("PJRT_DEVICE", "").upper() == "TPU":
+            run_cmd.append(os.path.join(sd_scripts_dir, "sdxl_train_network_tpu.py"))
+        else:
+            run_cmd.append(os.path.join(sd_scripts_dir, "sdxl_train_network.py"))
     elif flux1_checkbox:
-        run_cmd.append(rf"{scriptdir}/sd-scripts/flux_train_network.py")
+        run_cmd.append(os.path.join(sd_scripts_dir, "flux_train_network.py"))
     elif sd3_checkbox:
-        run_cmd.append(rf"{scriptdir}/sd-scripts/sd3_train_network.py")
+        run_cmd.append(os.path.join(sd_scripts_dir, "sd3_train_network.py"))
     else:
-        run_cmd.append(rf"{scriptdir}/sd-scripts/train_network.py")
+        run_cmd.append(os.path.join(sd_scripts_dir, "train_network.py"))
 
     network_args = ""
 

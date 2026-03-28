@@ -30,8 +30,25 @@ scriptdir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 if os.name == "nt":
     scriptdir = scriptdir.replace("\\", "/")
 
+
+def resolve_sd_scripts_dir() -> str:
+    """Resolve sd-scripts path for both submodule and sibling-repo layouts."""
+    local_submodule = os.path.join(scriptdir, "sd-scripts")
+    if os.path.exists(local_submodule):
+        return local_submodule
+
+    sibling_repo = os.path.abspath(os.path.join(scriptdir, "..", "sd-scripts"))
+    if os.path.exists(sibling_repo):
+        return sibling_repo
+
+    # keep original behavior if nothing exists yet
+    return local_submodule
+
+
+sd_scripts_dir = resolve_sd_scripts_dir()
+
 # insert sd-scripts path into PYTHONPATH
-sys.path.insert(0, os.path.join(scriptdir, "sd-scripts"))
+sys.path.insert(0, sd_scripts_dir)
 
 # define a list of substrings to search for v2 base models
 V2_BASE_MODELS = [
@@ -1538,9 +1555,7 @@ def validate_args_setting(input_string):
 
 def setup_environment():
     env = os.environ.copy()
-    env["PYTHONPATH"] = (
-        rf"{scriptdir}{os.pathsep}{scriptdir}/sd-scripts{os.pathsep}{env.get('PYTHONPATH', '')}"
-    )
+    env["PYTHONPATH"] = rf"{scriptdir}{os.pathsep}{sd_scripts_dir}{os.pathsep}{env.get('PYTHONPATH', '')}"
     env["TF_ENABLE_ONEDNN_OPTS"] = "0"
 
     if os.name == "nt":
